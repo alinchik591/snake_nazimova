@@ -25,5 +25,5 @@ namespace snake_nazimova
         public int Score { get; set; }
         public int Life { get; set; }
     }
-} 
+}  
 
