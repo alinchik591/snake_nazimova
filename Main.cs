@@ -20,7 +20,7 @@ namespace snake_nazimova
         private SoundPlayer sndCrash;
 
         private System.Windows.Media.MediaPlayer sndMusic;
-        private double currentVolume = 0.5; // Текущая громкость (0.0 - 1.0)
+        private double currentVolume = 0.5; // Текущая громкость (0.0 - 1.0) 
 
         public MainForm()
         {
