@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="snake_game/snake_game.csproj" />
+  <Project Path="snake_nazimova.csproj" />
+</Solution>
