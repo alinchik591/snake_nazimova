@@ -17,7 +17,7 @@ namespace snake_nazimova
         Ghost    // Призрак
     }
 
-    /// <summary>Объект на игровом поле: еда или бонус.</summary>
+    /// <summary>Объект на игровом поле: еда или бонус.</summary> 
     public class Food
     {
         public Point Pos { get; set; }
