@@ -16,7 +16,7 @@ namespace snake_nazimova
         /// <summary>ЗВУКОВЫЕ ПЛЕЕРЫ</summary> 
         private SoundPlayer sndEat;
         private SoundPlayer sndBonus;
-        private SoundPlayer sndCrash;
+        private SoundPlayer sndCrash; 
 
         private System.Windows.Media.MediaPlayer sndMusic;
         private double currentVolume = 0.5; /// <summary>Текущая громкость (0.0 - 1.0)</summary>
