@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Media;
@@ -13,13 +14,13 @@ namespace snake_nazimova
     {
         private int portalPulse = 0;
 
-        /// <summary>ЗВУКОВЫЕ ПЛЕЕРЫ</summary> 
+        /// <summary>ЗВУКОВЫЕ ПЛЕЕРЫ</summary>
         private SoundPlayer sndEat;
         private SoundPlayer sndBonus;
-        private SoundPlayer sndCrash; 
+        private SoundPlayer sndCrash;
 
         private System.Windows.Media.MediaPlayer sndMusic;
-        private double currentVolume = 0.5; /// <summary>Текущая громкость (0.0 - 1.0)</summary>
+        private double currentVolume = 0.5;
 
         public MainForm()
         {
@@ -27,14 +28,17 @@ namespace snake_nazimova
             {
                 InitializeComponent();
 
-                /// <summary>Анти-мерцание</summary>
                 typeof(Panel).InvokeMember("DoubleBuffered",
                     BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic,
                     null, gamePanel, new object[] { true });
 
                 InitSounds();
                 InitTimers();
+
+                /// <summary>Подгоняем размеры под экран</summary>
+                this.Resize += (s, e) => FitToScreen();
                 LoadLevel(0);
+                FitToScreen();
             }
             catch (Exception ex)
             {
@@ -42,7 +46,44 @@ namespace snake_nazimova
             }
         }
 
-        /// <summary>ЗВУКИ</summary> 
+        /// <summary>МАСШТАБИРОВАНИЕ</summary>
+
+        private void FitToScreen()
+        {
+            try
+            {
+                /// <summary> Боковая панель всегда на всю высоту экрана</summary>
+                sidePanel.Height = this.ClientSize.Height;
+
+                /// <summary>Доступное место для игры (справа от меню)</summary>
+                int availableWidth = this.ClientSize.Width - sidePanel.Width - 40;
+                int availableHeight = this.ClientSize.Height - 40;
+
+                if (availableWidth > 0 && availableHeight > 0)
+                {
+                    /// <summary> Берем минимальное, чтобы поле вписалось в экран</summary>
+                    int maxBoardSize = Math.Min(availableWidth, availableHeight);
+
+                    /// <summary>Пересчитываем размер клетки</summary>
+                    int safeW = Math.Max(1, gridW);
+                    int safeH = Math.Max(1, gridH);
+                    cell = Math.Max(1, Math.Min(maxBoardSize / safeW, maxBoardSize / safeH));
+
+                    /// <summary>Ставим точный размер поля</summary>
+                    gamePanel.Size = new Size(cell * gridW, cell * gridH);
+
+                    /// <summary> Центрируем по правой части и по вертикали</summary>
+                    int xPos = sidePanel.Width + (availableWidth - gamePanel.Width) / 2 + 10;
+                    int yPos = (this.ClientSize.Height - gamePanel.Height) / 2;
+
+                    gamePanel.Location = new Point(xPos, yPos);
+                    gamePanel.Invalidate();
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>ЗВУКИ</summary>
 
         private void InitSounds()
         {
@@ -106,7 +147,7 @@ namespace snake_nazimova
             try { player.Play(); } catch { }
         }
 
-        /// <summary>ТАЙМЕРЫ</summary> 
+        /// <summary>ТАЙМЕРЫ</summary>
 
         private void InitTimers()
         {
@@ -125,7 +166,9 @@ namespace snake_nazimova
             {
                 if (keyData == Keys.Up || keyData == Keys.Down ||
                     keyData == Keys.Left || keyData == Keys.Right ||
-                    keyData == Keys.R || keyData == Keys.P)
+                    keyData == Keys.R || keyData == Keys.P ||
+                    keyData == Keys.Space || keyData == Keys.Enter ||
+                    keyData == Keys.Escape)
                 {
                     KeyEventArgs e = new KeyEventArgs(keyData);
                     MainForm_KeyDown(this, e);
@@ -136,7 +179,7 @@ namespace snake_nazimova
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        /// <summary>ОБРАБОТЧИКИ UI</summary> 
+        /// <summary>ОБРАБОТЧИКИ UI</summary>
 
         private void CmbDifficulty_Changed(object sender, EventArgs e)
         {
@@ -159,8 +202,20 @@ namespace snake_nazimova
             catch (Exception ex) { MessageBox.Show("Смена уровня: " + ex.Message); }
         }
 
-        private void BtnRestart_Click(object sender, EventArgs e) => LoadLevel(levelIndex);
+        private void BtnStart_Click(object sender, EventArgs e) => StartGame();
+
+        private void BtnRestart_Click(object sender, EventArgs e)
+        {
+            LoadLevel(levelIndex);
+        }
+
         private void BtnPause_Click(object sender, EventArgs e) => TogglePause();
+
+        private void BtnExit_Click(object sender, EventArgs e)
+        {
+            StopMusic();
+            Application.Exit();
+        }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -171,9 +226,22 @@ namespace snake_nazimova
         {
             try
             {
+                if (e.KeyCode == Keys.Escape)
+                {
+                    StopMusic();
+                    Application.Exit();
+                    return;
+                }
+
+                if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter)
+                {
+                    if (!started || gameOver) { StartGame(); return; }
+                }
+
                 if (e.KeyCode == Keys.R) { LoadLevel(levelIndex); return; }
                 if (e.KeyCode == Keys.P) { TogglePause(); return; }
-                if (paused || gameOver) return;
+
+                if (!started || paused || gameOver) return;
 
                 Point nd = dir;
                 if (e.KeyCode == Keys.Up) nd = new Point(0, -1);
@@ -187,16 +255,42 @@ namespace snake_nazimova
                     SystemSounds.Beep.Play();
                 }
             }
-            catch (Exception ex) { MessageBox.Show("Ввод: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Ошибка ввода: " + ex.Message); }
+        }
+
+        private void StartGame()
+        {
+            try
+            {
+                if (gameOver) { LoadLevel(levelIndex); }
+
+                if (started && !paused && !gameOver) return;
+
+                started = true;
+                paused = false;
+                gameOver = false;
+
+                btnPause.Text = "⏸  ПАУЗА";
+                btnStart.Text = "▶  СТАРТ";
+                btnStart.BackColor = Color.FromArgb(30, 144, 255);
+
+                gameTimer.Interval = speed;
+                gameTimer.Start();
+                bonusTimer.Start();
+                StartMusic();
+
+                gamePanel.Invalidate();
+            }
+            catch { }
         }
 
         private void TogglePause()
         {
             try
             {
-                if (gameOver) return;
+                if (gameOver || !started) return;
                 paused = !paused;
-                btnPause.Text = paused ? "Продолжить" : "Пауза";
+                btnPause.Text = paused ? "▶  ПРОДОЛЖИТЬ" : "⏸  ПАУЗА";
 
                 if (paused) StopMusic();
                 else StartMusic();
@@ -206,7 +300,7 @@ namespace snake_nazimova
             catch { }
         }
 
-        /// <summary>УРОВНИ</summary> 
+        /// <summary>УРОВНИ</summary>
 
         private void LoadLevel(int idx)
         {
@@ -265,12 +359,6 @@ namespace snake_nazimova
                     portals.Add(new Point(gridW - 3, gridH - 3));
                 }
 
-                int safeW = Math.Max(1, gridW);
-                int safeH = Math.Max(1, gridH);
-                cell = Math.Max(1, Math.Min(650 / safeW, 650 / safeH));
-
-                gamePanel.Size = new Size(cell * gridW, cell * gridH);
-
                 snake.Clear();
                 snake.Add(new Point(5, 5));
                 snake.Add(new Point(4, 5));
@@ -281,26 +369,30 @@ namespace snake_nazimova
                 speed = baseSpeed;
                 gameOver = false;
                 paused = false;
-                btnPause.Text = "Пауза";
+                started = false;
+                btnPause.Text = "⏸  ПАУЗА";
+                btnStart.Text = "▶  СТАРТ";
+                btnStart.BackColor = Color.FromArgb(30, 144, 255);
+
                 foods.Clear();
                 boostUntil = freezeUntil = ghostUntil = DateTime.MinValue;
                 portalPulse = 0;
 
                 SpawnFood();
 
-                gameTimer.Interval = speed;
-                gameTimer.Start();
-                bonusTimer.Start();
+                gameTimer.Stop();
+                bonusTimer.Stop();
+                StopMusic();
 
-                StartMusic();
-
-                lblLevel.Text = idx == 0 ? "Уровень 1: Открытое поле "
-                              : idx == 1 ? "Уровень 2: Замкнутая арена"
-                              : "Уровень 3: Лабиринт";
+                lblLevel.Text = idx == 0 ? "🌍 Уровень 1: Открытое поле"
+                              : idx == 1 ? "🏟 Уровень 2: Замкнутая арена"
+                              : "🌀 Уровень 3: Лабиринт + порталы";
                 UpdateStatus();
-                gamePanel.Invalidate();
+
+                /// <summary> Обязательно подгоняем размер поля под новый уровень/сложность</summary>
+                FitToScreen();
             }
-            catch (Exception ex) { MessageBox.Show("Загрузка уровня: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки уровня: " + ex.Message); }
         }
 
         /// <summary>ИГРОВОЙ ЦИКЛ</summary>
@@ -309,7 +401,7 @@ namespace snake_nazimova
         {
             try
             {
-                if (paused || gameOver) return;
+                if (!started || paused || gameOver) return;
 
                 portalPulse = (portalPulse + 1) % 10;
 
@@ -362,7 +454,7 @@ namespace snake_nazimova
                 UpdateStatus();
                 gamePanel.Invalidate();
             }
-            catch (Exception ex) { MessageBox.Show("Шаг игры: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Ошибка шага игры: " + ex.Message); }
         }
 
         private Point HandlePortals(Point nh)
@@ -426,7 +518,7 @@ namespace snake_nazimova
         {
             try
             {
-                if (paused || gameOver) return;
+                if (!started || paused || gameOver) return;
                 if (foods.Count(f => f.Type != FoodType.Normal) >= 3) return;
 
                 int r = rnd.Next(4);
@@ -463,10 +555,15 @@ namespace snake_nazimova
             try
             {
                 gameOver = true;
+                started = true;
                 gameTimer.Stop();
                 bonusTimer.Stop();
                 StopMusic();
                 PlayShortSound(sndCrash);
+
+                btnStart.Text = "▶  СТАРТ";
+                btnStart.BackColor = Color.FromArgb(30, 144, 255);
+
                 gamePanel.Invalidate();
             }
             catch { }
@@ -476,25 +573,29 @@ namespace snake_nazimova
         {
             try
             {
-                lblScore.Text = "СЧЕТ: " + score;
+                lblScore.Text = score.ToString();
                 var s = new List<string>();
-                if (DateTime.Now < boostUntil) s.Add("Ускорение");
-                if (DateTime.Now < freezeUntil) s.Add("Заморозка");
-                if (DateTime.Now < ghostUntil) s.Add("Призрак");
-                lblStatus.Text = s.Count > 0 ? "Эффекты: " + string.Join(", ", s) : "";
+                if (DateTime.Now < boostUntil) s.Add("⚡ УСКОРЕНИЕ");
+                if (DateTime.Now < freezeUntil) s.Add("❄ ЗАМОРОЗКА");
+                if (DateTime.Now < ghostUntil) s.Add("👻 ПРИЗРАК");
+                lblStatus.Text = s.Count > 0 ? string.Join("  ", s) : "";
             }
             catch { }
         }
 
-        /// <summary>РИСОВАНИЕ</summary> 
+        /// <summary>РИСОВАНИЕ</summary>
 
         private void GamePanel_Paint(object sender, PaintEventArgs e)
         {
             try
             {
                 Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                using (var pen = new Pen(Color.FromArgb(30, 30, 40)))
+                using (var bg = new SolidBrush(Color.FromArgb(10, 12, 20)))
+                    g.FillRectangle(bg, 0, 0, gridW * cell, gridH * cell);
+
+                using (var pen = new Pen(Color.FromArgb(28, 28, 45)))
                 {
                     for (int x = 0; x <= gridW; x++) g.DrawLine(pen, x * cell, 0, x * cell, gridH * cell);
                     for (int y = 0; y <= gridH; y++) g.DrawLine(pen, 0, y * cell, gridW * cell, y * cell);
@@ -503,59 +604,109 @@ namespace snake_nazimova
                 foreach (var w in walls)
                 {
                     var rect = new Rectangle(w.X * cell, w.Y * cell, cell, cell);
-                    using (var brush = new SolidBrush(Color.DimGray)) g.FillRectangle(brush, rect);
-                    using (var pen = new Pen(Color.Gray, 1)) g.DrawRectangle(pen, rect);
+                    using (var brush = new SolidBrush(Color.FromArgb(60, 60, 80))) g.FillRectangle(brush, rect);
+                    using (var pen = new Pen(Color.FromArgb(120, 120, 160), 1)) g.DrawRectangle(pen, rect);
                 }
 
                 foreach (var p in portals)
                 {
-                    int offset = (portalPulse % 5);
-                    int size = cell - 6 - offset * 2;
-                    if (size < 2) size = 2;
-
-                    using (var brush = new SolidBrush(Color.DeepSkyBlue))
-                        g.FillEllipse(brush, p.X * cell + 3 + offset, p.Y * cell + 3 + offset, size, size);
-
-                    using (var pen = new Pen(Color.White, 1))
-                        g.DrawEllipse(pen, p.X * cell + 3 + offset, p.Y * cell + 3 + offset, size, size);
+                    int cx = p.X * cell + cell / 2;
+                    int cy = p.Y * cell + cell / 2;
+                    int baseR = cell / 2 - 2;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int r = baseR - k * 3 + (portalPulse % 3);
+                        if (r <= 0) continue;
+                        using (var pen = new Pen(Color.FromArgb(200 - k * 60, Color.DeepSkyBlue), 2))
+                            g.DrawEllipse(pen, cx - r, cy - r, r * 2, r * 2);
+                    }
+                    using (var b = new SolidBrush(Color.FromArgb(180, Color.White)))
+                        g.FillEllipse(b, cx - 2, cy - 2, 4, 4);
                 }
 
                 foreach (var f in foods)
                 {
-                    Color c = f.Type == FoodType.Normal ? Color.Red
+                    Color c = f.Type == FoodType.Normal ? Color.Crimson
                             : f.Type == FoodType.Golden ? Color.Gold
                             : f.Type == FoodType.Scissors ? Color.Silver
                             : f.Type == FoodType.Freeze ? Color.Cyan
                             : Color.MediumPurple;
 
+                    int x = f.Pos.X * cell, y = f.Pos.Y * cell;
+                    int pad = f.Type == FoodType.Normal ? 3 : 2;
+
+                    using (var glow = new SolidBrush(Color.FromArgb(60, c)))
+                        g.FillEllipse(glow, x - 2, y - 2, cell + 4, cell + 4);
+
                     using (var b = new SolidBrush(c))
-                        g.FillEllipse(b, f.Pos.X * cell + 2, f.Pos.Y * cell + 2, cell - 4, cell - 4);
+                        g.FillEllipse(b, x + pad, y + pad, cell - pad * 2, cell - pad * 2);
+
+                    using (var pen = new Pen(Color.White, 1))
+                        g.DrawEllipse(pen, x + pad, y + pad, cell - pad * 2, cell - pad * 2);
                 }
 
                 bool ghost = DateTime.Now < ghostUntil;
-                for (int i = 0; i < snake.Count; i++)
+                for (int i = snake.Count - 1; i >= 0; i--)
                 {
                     Color c = i == 0 ? Color.LimeGreen
                             : ghost ? Color.FromArgb(120, 0, 255, 0)
-                            : Color.Green;
-                    using (var b = new SolidBrush(c))
-                        g.FillRectangle(b, snake[i].X * cell + 1, snake[i].Y * cell + 1, cell - 2, cell - 2);
+                            : Color.FromArgb(40, 160, 60);
+
+                    var rect = new Rectangle(snake[i].X * cell + 1, snake[i].Y * cell + 1, cell - 2, cell - 2);
+
+                    if (i == 0)
+                    {
+                        using (var glow = new SolidBrush(Color.FromArgb(80, Color.LimeGreen)))
+                            g.FillRectangle(glow, rect.X - 3, rect.Y - 3, rect.Width + 6, rect.Height + 6);
+                    }
+
+                    using (var b = new SolidBrush(c)) g.FillRectangle(b, rect);
+                    using (var pen = new Pen(i == 0 ? Color.White : Color.FromArgb(80, 255, 255, 255), 1))
+                        g.DrawRectangle(pen, rect);
                 }
 
-                if (gameOver)
+                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+
+                if (!started && !gameOver)
                 {
-                    using (var f = new Font("Arial", 30, FontStyle.Bold))
-                        g.DrawString("GAME OVER", f, Brushes.Red, 130, gamePanel.Height / 2 - 30);
-                    using (var f = new Font("Arial", 14))
-                        g.DrawString("Нажмите R", f, Brushes.White, 260, gamePanel.Height / 2 + 20);
+                    using (var b = new SolidBrush(Color.FromArgb(170, 0, 0, 0)))
+                        g.FillRectangle(b, 0, 0, gamePanel.Width, gamePanel.Height);
+
+                    using (var f = new Font("Arial", 46, FontStyle.Bold))
+                        g.DrawString(" ГОТОВ?", f, Brushes.LimeGreen, new RectangleF(0, -20, gamePanel.Width, gamePanel.Height), sf);
+
+                    using (var f = new Font("Arial", 26, FontStyle.Bold))
+                        g.DrawString("Нажмите  ▶ СТАРТ", f, Brushes.White, new RectangleF(0, 60, gamePanel.Width, gamePanel.Height), sf);
+
+                    using (var f = new Font("Arial", 16, FontStyle.Italic))
+                        g.DrawString("или клавишу  ПРОБЕЛ", f, Brushes.Silver, new RectangleF(0, 140, gamePanel.Width, gamePanel.Height), sf);
+                }
+                else if (gameOver)
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(190, 0, 0, 0)))
+                        g.FillRectangle(b, 0, 0, gamePanel.Width, gamePanel.Height);
+
+                    using (var f = new Font("Arial", 56, FontStyle.Bold))
+                        g.DrawString("ИГРА ОКОНЧЕНА", f, Brushes.Red, new RectangleF(0, -30, gamePanel.Width, gamePanel.Height), sf);
+
+                    using (var f = new Font("Arial", 22, FontStyle.Bold))
+                        g.DrawString("Счёт: " + score, f, Brushes.Gold, new RectangleF(0, 50, gamePanel.Width, gamePanel.Height), sf);
+
+                    using (var f = new Font("Arial", 18, FontStyle.Bold))
+                        g.DrawString("▶ СТАРТ / ПРОБЕЛ / R", f, Brushes.White, new RectangleF(0, 120, gamePanel.Width, gamePanel.Height), sf);
                 }
                 else if (paused)
                 {
-                    using (var f = new Font("Arial", 30, FontStyle.Bold))
-                        g.DrawString("ПАУЗА", f, Brushes.Yellow, 240, gamePanel.Height / 2 - 30);
+                    using (var b = new SolidBrush(Color.FromArgb(170, 0, 0, 0)))
+                        g.FillRectangle(b, 0, 0, gamePanel.Width, gamePanel.Height);
+
+                    using (var f = new Font("Arial", 56, FontStyle.Bold))
+                        g.DrawString("⏸ ПАУЗА", f, Brushes.Yellow, new RectangleF(0, 0, gamePanel.Width, gamePanel.Height - 40), sf);
+                    using (var f = new Font("Arial", 20))
+                        g.DrawString("Нажмите P чтобы продолжить", f, Brushes.White, new RectangleF(0, 40, gamePanel.Width, gamePanel.Height), sf);
                 }
             }
-            catch (Exception ex) { MessageBox.Show("Отрисовка: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Ошибка отрисовки: " + ex.Message); }
         }
     }
 }
