@@ -1,22 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using snake_nazimova;
+using System;
 using System.Windows.Forms;
 
-namespace snake_nazimova
+namespace snakeK
 {
-    internal static class Program
+    /// <summary>Точка входа приложения.</summary>
+    static class Program
     {
-        /// <summary>
-        /// The main entry point for the application.
-        /// </summary>
+        /// <summary>Главный метод запуска.</summary>
         [STAThread]
         static void Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Main());
+            try
+            {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                Application.Run(new MainForm());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка запуска: " + ex.Message);
+            }
         }
     }
 }
