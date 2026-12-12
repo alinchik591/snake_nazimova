@@ -7,20 +7,19 @@ using System.Media;
 using System.Reflection;
 using System.Windows.Forms;
 
-
 namespace snake_nazimova
 {
     public partial class MainForm : Form
     {
         private int portalPulse = 0;
 
-        // ЗВУКОВЫЕ ПЛЕЕРЫ 
+        /// <summary>ЗВУКОВЫЕ ПЛЕЕРЫ</summary> 
         private SoundPlayer sndEat;
         private SoundPlayer sndBonus;
         private SoundPlayer sndCrash;
 
         private System.Windows.Media.MediaPlayer sndMusic;
-        private double currentVolume = 0.5; // Текущая громкость (0.0 - 1.0) 
+        private double currentVolume = 0.5; /// <summary>Текущая громкость (0.0 - 1.0)</summary>
 
         public MainForm()
         {
@@ -28,7 +27,7 @@ namespace snake_nazimova
             {
                 InitializeComponent();
 
-                // Анти-мерцание
+                /// <summary>Анти-мерцание</summary>
                 typeof(Panel).InvokeMember("DoubleBuffered",
                     BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic,
                     null, gamePanel, new object[] { true });
@@ -43,7 +42,7 @@ namespace snake_nazimova
             }
         }
 
-        //  ЗВУКИ 
+        /// <summary>ЗВУКИ</summary> 
 
         private void InitSounds()
         {
@@ -107,7 +106,7 @@ namespace snake_nazimova
             try { player.Play(); } catch { }
         }
 
-        //  ТАЙМЕРЫ 
+        /// <summary>ТАЙМЕРЫ</summary> 
 
         private void InitTimers()
         {
@@ -137,7 +136,7 @@ namespace snake_nazimova
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        //  ОБРАБОТЧИКИ UI 
+        /// <summary>ОБРАБОТЧИКИ UI</summary> 
 
         private void CmbDifficulty_Changed(object sender, EventArgs e)
         {
@@ -207,7 +206,7 @@ namespace snake_nazimova
             catch { }
         }
 
-        //  УРОВНИ 
+        /// <summary>УРОВНИ</summary> 
 
         private void LoadLevel(int idx)
         {
@@ -304,7 +303,7 @@ namespace snake_nazimova
             catch (Exception ex) { MessageBox.Show("Загрузка уровня: " + ex.Message); }
         }
 
-        //  ИГРОВОЙ ЦИКЛ
+        /// <summary>ИГРОВОЙ ЦИКЛ</summary>
 
         private void GameTimer_Tick(object sender, EventArgs e)
         {
@@ -487,7 +486,7 @@ namespace snake_nazimova
             catch { }
         }
 
-        //  РИСОВАНИЕ 
+        /// <summary>РИСОВАНИЕ</summary> 
 
         private void GamePanel_Paint(object sender, PaintEventArgs e)
         {
