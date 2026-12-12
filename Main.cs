@@ -35,7 +35,6 @@ namespace snake_nazimova
                 InitSounds();
                 InitTimers();
 
-                /// <summary>Подгоняем размеры под экран</summary>
                 this.Resize += (s, e) => FitToScreen();
                 LoadLevel(0);
                 FitToScreen();
@@ -46,33 +45,27 @@ namespace snake_nazimova
             }
         }
 
-        /// <summary>МАСШТАБИРОВАНИЕ</summary>
+        /// <summary> МАСШТАБИРОВАНИЕ</summary>
 
         private void FitToScreen()
         {
             try
             {
-                /// <summary> Боковая панель всегда на всю высоту экрана</summary>
                 sidePanel.Height = this.ClientSize.Height;
 
-                /// <summary>Доступное место для игры (справа от меню)</summary>
                 int availableWidth = this.ClientSize.Width - sidePanel.Width - 40;
                 int availableHeight = this.ClientSize.Height - 40;
 
                 if (availableWidth > 0 && availableHeight > 0)
                 {
-                    /// <summary> Берем минимальное, чтобы поле вписалось в экран</summary>
                     int maxBoardSize = Math.Min(availableWidth, availableHeight);
 
-                    /// <summary>Пересчитываем размер клетки</summary>
                     int safeW = Math.Max(1, gridW);
                     int safeH = Math.Max(1, gridH);
                     cell = Math.Max(1, Math.Min(maxBoardSize / safeW, maxBoardSize / safeH));
 
-                    /// <summary>Ставим точный размер поля</summary>
                     gamePanel.Size = new Size(cell * gridW, cell * gridH);
 
-                    /// <summary> Центрируем по правой части и по вертикали</summary>
                     int xPos = sidePanel.Width + (availableWidth - gamePanel.Width) / 2 + 10;
                     int yPos = (this.ClientSize.Height - gamePanel.Height) / 2;
 
@@ -91,14 +84,23 @@ namespace snake_nazimova
             {
                 string path = AppDomain.CurrentDomain.BaseDirectory + "Sound\\";
 
+                /// <summary>Короткие звуки</summary>
                 if (File.Exists(path + "eat.wav")) sndEat = new SoundPlayer(path + "eat.wav");
                 if (File.Exists(path + "ding.wav")) sndBonus = new SoundPlayer(path + "ding.wav");
                 if (File.Exists(path + "crash.wav")) sndCrash = new SoundPlayer(path + "crash.wav");
 
-                if (File.Exists(path + "music.wav"))
+                /// <summary>Музыка: пробуем сначала mp3, потом wav</summary>
+                string mp3Path = path + "music.mp3";
+                string wavPath = path + "music.wav";
+
+                string finalMusic = null;
+                if (File.Exists(mp3Path)) finalMusic = mp3Path;
+                else if (File.Exists(wavPath)) finalMusic = wavPath;
+
+                if (finalMusic != null)
                 {
                     sndMusic = new System.Windows.Media.MediaPlayer();
-                    sndMusic.Open(new Uri(path + "music.wav"));
+                    sndMusic.Open(new Uri(finalMusic));
                     sndMusic.MediaEnded += (s, e) =>
                     {
                         sndMusic.Position = TimeSpan.Zero;
@@ -144,7 +146,14 @@ namespace snake_nazimova
             if (player == null) return;
             if (currentVolume <= 0.01) return;
 
-            try { player.Play(); } catch { }
+            try
+            {
+                System.Threading.Tasks.Task.Run(() =>
+                {
+                    try { player.Play(); } catch { }
+                });
+            }
+            catch { }
         }
 
         /// <summary>ТАЙМЕРЫ</summary>
@@ -252,7 +261,6 @@ namespace snake_nazimova
                 if (nd.X != -dir.X || nd.Y != -dir.Y)
                 {
                     nextDir = nd;
-                    SystemSounds.Beep.Play();
                 }
             }
             catch (Exception ex) { MessageBox.Show("Ошибка ввода: " + ex.Message); }
@@ -389,7 +397,6 @@ namespace snake_nazimova
                               : "🌀 Уровень 3: Лабиринт + порталы";
                 UpdateStatus();
 
-                /// <summary> Обязательно подгоняем размер поля под новый уровень/сложность</summary>
                 FitToScreen();
             }
             catch (Exception ex) { MessageBox.Show("Ошибка загрузки уровня: " + ex.Message); }
@@ -446,7 +453,10 @@ namespace snake_nazimova
                         PlayShortSound(sndEat);
                     }
                 }
-                else snake.RemoveAt(snake.Count - 1);
+                else
+                {
+                    snake.RemoveAt(snake.Count - 1);
+                }
 
                 for (int i = foods.Count - 1; i >= 0; i--)
                     if (foods[i].Life > 0 && --foods[i].Life == 0) foods.RemoveAt(i);
@@ -673,7 +683,7 @@ namespace snake_nazimova
                         g.FillRectangle(b, 0, 0, gamePanel.Width, gamePanel.Height);
 
                     using (var f = new Font("Arial", 46, FontStyle.Bold))
-                        g.DrawString(" ГОТОВ?", f, Brushes.LimeGreen, new RectangleF(0, -20, gamePanel.Width, gamePanel.Height), sf);
+                        g.DrawString("🐍 ГОТОВ?", f, Brushes.LimeGreen, new RectangleF(0, -20, gamePanel.Width, gamePanel.Height), sf);
 
                     using (var f = new Font("Arial", 26, FontStyle.Bold))
                         g.DrawString("Нажмите  ▶ СТАРТ", f, Brushes.White, new RectangleF(0, 60, gamePanel.Width, gamePanel.Height), sf);
