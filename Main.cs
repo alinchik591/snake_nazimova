@@ -29,7 +29,7 @@ namespace snake_nazimova
                 InitializeComponent();
 
                 typeof(Panel).InvokeMember("DoubleBuffered",
-                    BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic,
+                    BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic, 
                     null, gamePanel, new object[] { true });
 
                 InitSounds();
