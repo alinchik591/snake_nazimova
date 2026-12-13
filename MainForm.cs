@@ -50,7 +50,7 @@ namespace snake_nazimova
         }
 
         /// <summary>
-        /// Масштабирует и центрирует игровое поле в зависимости от размеров окна.
+        /// Масштабирует и центрирует игровое поле, заполняя всё доступное пространство.
         /// </summary>
         private void FitToScreen()
         {
@@ -65,10 +65,9 @@ namespace snake_nazimova
 
                 if (availableWidth <= 0 || availableHeight <= 0) return;
 
-                int maxBoardSize = Math.Min(availableWidth, availableHeight);
-                int safeW = Math.Max(1, _gridW), safeH = Math.Max(1, _gridH);
-
-                _cell = Math.Max(10, Math.Min(maxBoardSize / safeW, maxBoardSize / safeH));
+                int cellWidth = availableWidth / Math.Max(1, _gridW);
+                int cellHeight = availableHeight / Math.Max(1, _gridH);
+                _cell = Math.Max(1, Math.Min(cellWidth, cellHeight));
 
                 gamePanel.Size = new Size(_cell * _gridW, _cell * _gridH);
 
@@ -206,6 +205,8 @@ namespace snake_nazimova
         /// </summary>
         private void GamePanel_Paint(object sender, PaintEventArgs e)
         {
+            _renderer = new GameRenderer(_cell, _gridW, _gridH);
+
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             _renderer.DrawBackground(e.Graphics);
             _renderer.DrawWalls(e.Graphics, _engine.Level);

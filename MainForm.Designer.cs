@@ -20,17 +20,18 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             this.gamePanel = new System.Windows.Forms.Panel();
             this.sidePanel = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
-            this.lblScore = new System.Windows.Forms.Label();
             this.lblScoreCaption = new System.Windows.Forms.Label();
+            this.lblScore = new System.Windows.Forms.Label();
             this.lblLevel = new System.Windows.Forms.Label();
             this.lblStatus = new System.Windows.Forms.Label();
-            this.labelDiff = new System.Windows.Forms.Label();
-            this.cbDifficulty = new System.Windows.Forms.ComboBox();
             this.labelLvl = new System.Windows.Forms.Label();
             this.cbLevel = new System.Windows.Forms.ComboBox();
+            this.labelDiff = new System.Windows.Forms.Label();
+            this.cbDifficulty = new System.Windows.Forms.ComboBox();
             this.labelVol = new System.Windows.Forms.Label();
             this.tbVolume = new System.Windows.Forms.TrackBar();
             this.btnStart = new System.Windows.Forms.Button();
@@ -44,165 +45,24 @@
             this.lblFooter = new System.Windows.Forms.Label();
             this.gameTimer = new System.Windows.Forms.Timer(this.components);
             this.bonusTimer = new System.Windows.Forms.Timer(this.components);
-
-            this.sidePanel.Location = new System.Drawing.Point(0, 0);
-            this.sidePanel.Size = new System.Drawing.Size(340, 1080);
-            this.sidePanel.BackColor = System.Drawing.Color.FromArgb(18, 18, 30);
+            this.sidePanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbVolume)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // gamePanel
+            // 
+            this.gamePanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(12)))), ((int)(((byte)(20)))));
+            this.gamePanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.gamePanel.Location = new System.Drawing.Point(360, 15);
+            this.gamePanel.Name = "gamePanel";
+            this.gamePanel.Size = new System.Drawing.Size(850, 850);
+            this.gamePanel.TabIndex = 1;
+            this.gamePanel.Paint += new System.Windows.Forms.PaintEventHandler(this.GamePanel_Paint);
+            // 
+            // sidePanel
+            // 
             this.sidePanel.AutoScroll = true;
-
-            this.lblTitle.Text = "🐍 ЗМЕЙКА";
-            this.lblTitle.Location = new System.Drawing.Point(15, 12);
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Consolas", 26F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.LimeGreen;
-
-            this.lblScoreCaption.Text = "СЧЁТ";
-            this.lblScoreCaption.Location = new System.Drawing.Point(15, 68);
-            this.lblScoreCaption.AutoSize = true;
-            this.lblScoreCaption.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
-            this.lblScoreCaption.ForeColor = System.Drawing.Color.Gray;
-
-            this.lblScore.Text = "0";
-            this.lblScore.Location = new System.Drawing.Point(15, 92);
-            this.lblScore.AutoSize = true;
-            this.lblScore.Font = new System.Drawing.Font("Consolas", 40F, System.Drawing.FontStyle.Bold);
-            this.lblScore.ForeColor = System.Drawing.Color.LimeGreen;
-
-            this.lblLevel.Location = new System.Drawing.Point(15, 158);
-            this.lblLevel.AutoSize = true;
-            this.lblLevel.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold);
-            this.lblLevel.ForeColor = System.Drawing.Color.Orange;
-
-            this.lblStatus.Location = new System.Drawing.Point(15, 185);
-            this.lblStatus.AutoSize = true;
-            this.lblStatus.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold);
-            this.lblStatus.ForeColor = System.Drawing.Color.Pink;
-
-            this.labelLvl.Location = new System.Drawing.Point(15, 222);
-            this.labelLvl.AutoSize = true;
-            this.labelLvl.ForeColor = System.Drawing.Color.White;
-            this.labelLvl.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
-            this.labelLvl.Text = "🗺  КАРТА:";
-
-            this.cbLevel.Location = new System.Drawing.Point(15, 250);
-            this.cbLevel.Size = new System.Drawing.Size(310, 34);
-            this.cbLevel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbLevel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cbLevel.BackColor = System.Drawing.Color.FromArgb(40, 40, 55);
-            this.cbLevel.ForeColor = System.Drawing.Color.White;
-            this.cbLevel.Font = new System.Drawing.Font("Arial", 12F);
-            this.cbLevel.Items.AddRange(new object[] { "Уровень 1: Телепорт", "Уровень 2: Арена", "Уровень 3: Лабиринт" });
-            this.cbLevel.SelectedIndex = 0;
-            this.cbLevel.TabStop = false; // Отключаем перехват Tab и стрелок
-            this.cbLevel.SelectedIndexChanged += new System.EventHandler(this.CmbLevel_Changed);
-
-            this.labelDiff.Location = new System.Drawing.Point(15, 298);
-            this.labelDiff.AutoSize = true;
-            this.labelDiff.ForeColor = System.Drawing.Color.White;
-            this.labelDiff.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
-            this.labelDiff.Text = "⚙  СЛОЖНОСТЬ:";
-
-            this.cbDifficulty.Location = new System.Drawing.Point(15, 326);
-            this.cbDifficulty.Size = new System.Drawing.Size(310, 34);
-            this.cbDifficulty.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbDifficulty.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cbDifficulty.BackColor = System.Drawing.Color.FromArgb(40, 40, 55);
-            this.cbDifficulty.ForeColor = System.Drawing.Color.White;
-            this.cbDifficulty.Font = new System.Drawing.Font("Arial", 12F);
-            this.cbDifficulty.Items.AddRange(new object[] { "Легко", "Средне", "Сложно" });
-            this.cbDifficulty.SelectedIndex = 1;
-            this.cbDifficulty.TabStop = false;
-            this.cbDifficulty.SelectedIndexChanged += new System.EventHandler(this.CmbDifficulty_Changed);
-
-            this.labelVol.Location = new System.Drawing.Point(15, 376);
-            this.labelVol.AutoSize = true;
-            this.labelVol.ForeColor = System.Drawing.Color.White;
-            this.labelVol.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
-            this.labelVol.Text = "🔊  ГРОМКОСТЬ:";
-
-            this.tbVolume.Location = new System.Drawing.Point(15, 404);
-            this.tbVolume.Size = new System.Drawing.Size(310, 60);
-            this.tbVolume.Minimum = 0;
-            this.tbVolume.Maximum = 100;
-            this.tbVolume.Value = 50;
-            this.tbVolume.TabStop = false;
-            this.tbVolume.Scroll += new System.EventHandler(this.TbVolume_Scroll);
-
-            this.btnStart.Location = new System.Drawing.Point(15, 480);
-            this.btnStart.Size = new System.Drawing.Size(310, 62);
-            this.btnStart.Text = "▶  СТАРТ";
-            this.btnStart.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Bold);
-            this.btnStart.ForeColor = System.Drawing.Color.White;
-            this.btnStart.BackColor = System.Drawing.Color.FromArgb(30, 144, 255);
-            this.btnStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStart.FlatAppearance.BorderColor = System.Drawing.Color.DeepSkyBlue;
-            this.btnStart.FlatAppearance.BorderSize = 3;
-            this.btnStart.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnStart.TabStop = false; // ВАЖНО: кнопка больше не забирает фокус!
-            this.btnStart.Click += new System.EventHandler(this.BtnStart_Click);
-
-            this.btnRestart.Location = new System.Drawing.Point(15, 554);
-            this.btnRestart.Size = new System.Drawing.Size(310, 58);
-            this.btnRestart.Text = "🔄  ЗАНОВО";
-            this.btnRestart.Font = new System.Drawing.Font("Arial", 15F, System.Drawing.FontStyle.Bold);
-            this.btnRestart.ForeColor = System.Drawing.Color.White;
-            this.btnRestart.BackColor = System.Drawing.Color.FromArgb(46, 139, 87);
-            this.btnRestart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestart.FlatAppearance.BorderColor = System.Drawing.Color.LimeGreen;
-            this.btnRestart.FlatAppearance.BorderSize = 3;
-            this.btnRestart.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRestart.TabStop = false;
-            this.btnRestart.Click += new System.EventHandler(this.BtnRestart_Click);
-
-            this.btnPause.Location = new System.Drawing.Point(15, 624);
-            this.btnPause.Size = new System.Drawing.Size(310, 58);
-            this.btnPause.Text = "⏸  ПАУЗА";
-            this.btnPause.Font = new System.Drawing.Font("Arial", 15F, System.Drawing.FontStyle.Bold);
-            this.btnPause.ForeColor = System.Drawing.Color.White;
-            this.btnPause.BackColor = System.Drawing.Color.FromArgb(70, 50, 140);
-            this.btnPause.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPause.FlatAppearance.BorderColor = System.Drawing.Color.MediumPurple;
-            this.btnPause.FlatAppearance.BorderSize = 3;
-            this.btnPause.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnPause.TabStop = false;
-            this.btnPause.Click += new System.EventHandler(this.BtnPause_Click);
-
-            this.btnExit.Location = new System.Drawing.Point(15, 694);
-            this.btnExit.Size = new System.Drawing.Size(310, 45);
-            this.btnExit.Text = "🚪  ВЫХОД";
-            this.btnExit.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
-            this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.BackColor = System.Drawing.Color.FromArgb(180, 50, 50);
-            this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExit.FlatAppearance.BorderColor = System.Drawing.Color.Red;
-            this.btnExit.FlatAppearance.BorderSize = 2;
-            this.btnExit.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnExit.TabStop = false;
-            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
-
-            this.lblControlsTitle.Location = new System.Drawing.Point(15, 752);
-            this.lblControlsTitle.AutoSize = true;
-            this.lblControlsTitle.Font = new System.Drawing.Font("Arial", 14F, System.Drawing.FontStyle.Bold);
-            this.lblControlsTitle.ForeColor = System.Drawing.Color.Gold;
-            this.lblControlsTitle.Text = "🎮  УПРАВЛЕНИЕ";
-
-            this.lblControls.Location = new System.Drawing.Point(15, 782);
-            this.lblControls.AutoSize = true;
-            this.lblControls.Font = new System.Drawing.Font("Consolas", 12F);
-            this.lblControls.ForeColor = System.Drawing.Color.Silver;
-            this.lblControls.Text = "↑ ↓ ← →  — движение\r\nP  — пауза\r\nR  — заново\r\nEsc — выход\r\n\r\nНельзя разворачиваться\r\nна 180°!";
-
-            this.lblLegendTitle.Location = new System.Drawing.Point(15, 900);
-            this.lblLegendTitle.AutoSize = true;
-            this.lblLegendTitle.Font = new System.Drawing.Font("Arial", 14F, System.Drawing.FontStyle.Bold);
-            this.lblLegendTitle.ForeColor = System.Drawing.Color.Gold;
-
-            this.lblLegend.Location = new System.Drawing.Point(15, 930);
-            this.lblLegend.AutoSize = true;
-            this.lblLegend.Font = new System.Drawing.Font("Consolas", 11F);
-            this.lblLegend.ForeColor = System.Drawing.Color.Silver;
-            this.lblLegend.Text = "🔴 Красное  — +10\r\n🟡 Золото    — +20 / ускор.\r\n⚪ Ножницы  — короче\r\n🔵 Заморозка — медленно\r\n🟣 Призрак   — сквозь себя";
-
+            this.sidePanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(18)))), ((int)(((byte)(30)))));
             this.sidePanel.Controls.Add(this.lblTitle);
             this.sidePanel.Controls.Add(this.lblScoreCaption);
             this.sidePanel.Controls.Add(this.lblScore);
@@ -222,27 +82,288 @@
             this.sidePanel.Controls.Add(this.lblControls);
             this.sidePanel.Controls.Add(this.lblLegendTitle);
             this.sidePanel.Controls.Add(this.lblLegend);
-
-            this.gamePanel.Location = new System.Drawing.Point(360, 15);
-            this.gamePanel.Size = new System.Drawing.Size(850, 850);
-            this.gamePanel.BackColor = System.Drawing.Color.FromArgb(10, 12, 20);
-            this.gamePanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.gamePanel.Paint += new System.Windows.Forms.PaintEventHandler(this.GamePanel_Paint);
-
+            this.sidePanel.Location = new System.Drawing.Point(0, 0);
+            this.sidePanel.Name = "sidePanel";
+            this.sidePanel.Size = new System.Drawing.Size(340, 1080);
+            this.sidePanel.TabIndex = 0;
+            // 
+            // lblTitle
+            // 
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Font = new System.Drawing.Font("Consolas", 26F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.LimeGreen;
+            this.lblTitle.Location = new System.Drawing.Point(15, 12);
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Size = new System.Drawing.Size(193, 41);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "🐍 ЗМЕЙКА";
+            // 
+            // lblScoreCaption
+            // 
+            this.lblScoreCaption.AutoSize = true;
+            this.lblScoreCaption.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.lblScoreCaption.ForeColor = System.Drawing.Color.Gray;
+            this.lblScoreCaption.Location = new System.Drawing.Point(15, 68);
+            this.lblScoreCaption.Name = "lblScoreCaption";
+            this.lblScoreCaption.Size = new System.Drawing.Size(59, 21);
+            this.lblScoreCaption.TabIndex = 1;
+            this.lblScoreCaption.Text = "СЧЁТ";
+            // 
+            // lblScore
+            // 
+            this.lblScore.AutoSize = true;
+            this.lblScore.Font = new System.Drawing.Font("Consolas", 40F, System.Drawing.FontStyle.Bold);
+            this.lblScore.ForeColor = System.Drawing.Color.LimeGreen;
+            this.lblScore.Location = new System.Drawing.Point(15, 92);
+            this.lblScore.Name = "lblScore";
+            this.lblScore.Size = new System.Drawing.Size(57, 64);
+            this.lblScore.TabIndex = 2;
+            this.lblScore.Text = "0";
+            // 
+            // lblLevel
+            // 
+            this.lblLevel.AutoSize = true;
+            this.lblLevel.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold);
+            this.lblLevel.ForeColor = System.Drawing.Color.Orange;
+            this.lblLevel.Location = new System.Drawing.Point(15, 158);
+            this.lblLevel.Name = "lblLevel";
+            this.lblLevel.Size = new System.Drawing.Size(0, 19);
+            this.lblLevel.TabIndex = 3;
+            // 
+            // lblStatus
+            // 
+            this.lblStatus.AutoSize = true;
+            this.lblStatus.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold);
+            this.lblStatus.ForeColor = System.Drawing.Color.Pink;
+            this.lblStatus.Location = new System.Drawing.Point(15, 185);
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Size = new System.Drawing.Size(0, 19);
+            this.lblStatus.TabIndex = 4;
+            // 
+            // labelLvl
+            // 
+            this.labelLvl.AutoSize = true;
+            this.labelLvl.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.labelLvl.ForeColor = System.Drawing.Color.White;
+            this.labelLvl.Location = new System.Drawing.Point(15, 222);
+            this.labelLvl.Name = "labelLvl";
+            this.labelLvl.Size = new System.Drawing.Size(108, 21);
+            this.labelLvl.TabIndex = 5;
+            this.labelLvl.Text = "🗺  КАРТА:";
+            // 
+            // cbLevel
+            // 
+            this.cbLevel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(55)))));
+            this.cbLevel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbLevel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cbLevel.Font = new System.Drawing.Font("Arial", 12F);
+            this.cbLevel.ForeColor = System.Drawing.Color.White;
+            this.cbLevel.Items.AddRange(new object[] {
+            "Уровень 1: Телепорт",
+            "Уровень 2: Арена",
+            "Уровень 3: Лабиринт"});
+            this.cbLevel.Location = new System.Drawing.Point(15, 250);
+            this.cbLevel.Name = "cbLevel";
+            this.cbLevel.Size = new System.Drawing.Size(310, 26);
+            this.cbLevel.TabIndex = 6;
+            this.cbLevel.TabStop = false;
+            this.cbLevel.SelectedIndexChanged += new System.EventHandler(this.CmbLevel_Changed);
+            // 
+            // labelDiff
+            // 
+            this.labelDiff.AutoSize = true;
+            this.labelDiff.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.labelDiff.ForeColor = System.Drawing.Color.White;
+            this.labelDiff.Location = new System.Drawing.Point(15, 298);
+            this.labelDiff.Name = "labelDiff";
+            this.labelDiff.Size = new System.Drawing.Size(170, 21);
+            this.labelDiff.TabIndex = 7;
+            this.labelDiff.Text = "⚙  СЛОЖНОСТЬ:";
+            // 
+            // cbDifficulty
+            // 
+            this.cbDifficulty.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(55)))));
+            this.cbDifficulty.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbDifficulty.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cbDifficulty.Font = new System.Drawing.Font("Arial", 12F);
+            this.cbDifficulty.ForeColor = System.Drawing.Color.White;
+            this.cbDifficulty.Items.AddRange(new object[] {
+            "Легко",
+            "Средне",
+            "Сложно"});
+            this.cbDifficulty.Location = new System.Drawing.Point(15, 326);
+            this.cbDifficulty.Name = "cbDifficulty";
+            this.cbDifficulty.Size = new System.Drawing.Size(310, 26);
+            this.cbDifficulty.TabIndex = 8;
+            this.cbDifficulty.TabStop = false;
+            this.cbDifficulty.SelectedIndexChanged += new System.EventHandler(this.CmbDifficulty_Changed);
+            // 
+            // labelVol
+            // 
+            this.labelVol.AutoSize = true;
+            this.labelVol.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.labelVol.ForeColor = System.Drawing.Color.White;
+            this.labelVol.Location = new System.Drawing.Point(15, 376);
+            this.labelVol.Name = "labelVol";
+            this.labelVol.Size = new System.Drawing.Size(162, 21);
+            this.labelVol.TabIndex = 9;
+            this.labelVol.Text = "🔊  ГРОМКОСТЬ:";
+            // 
+            // tbVolume
+            // 
+            this.tbVolume.Location = new System.Drawing.Point(15, 404);
+            this.tbVolume.Maximum = 100;
+            this.tbVolume.Name = "tbVolume";
+            this.tbVolume.Size = new System.Drawing.Size(310, 45);
+            this.tbVolume.TabIndex = 10;
+            this.tbVolume.TabStop = false;
+            this.tbVolume.Value = 50;
+            this.tbVolume.Scroll += new System.EventHandler(this.TbVolume_Scroll);
+            // 
+            // btnStart
+            // 
+            this.btnStart.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(144)))), ((int)(((byte)(255)))));
+            this.btnStart.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnStart.FlatAppearance.BorderColor = System.Drawing.Color.DeepSkyBlue;
+            this.btnStart.FlatAppearance.BorderSize = 3;
+            this.btnStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStart.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Bold);
+            this.btnStart.ForeColor = System.Drawing.Color.White;
+            this.btnStart.Location = new System.Drawing.Point(15, 480);
+            this.btnStart.Name = "btnStart";
+            this.btnStart.Size = new System.Drawing.Size(310, 62);
+            this.btnStart.TabIndex = 11;
+            this.btnStart.TabStop = false;
+            this.btnStart.Text = "▶  СТАРТ";
+            this.btnStart.UseVisualStyleBackColor = false;
+            this.btnStart.Click += new System.EventHandler(this.BtnStart_Click);
+            // 
+            // btnRestart
+            // 
+            this.btnRestart.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(139)))), ((int)(((byte)(87)))));
+            this.btnRestart.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnRestart.FlatAppearance.BorderColor = System.Drawing.Color.LimeGreen;
+            this.btnRestart.FlatAppearance.BorderSize = 3;
+            this.btnRestart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRestart.Font = new System.Drawing.Font("Arial", 15F, System.Drawing.FontStyle.Bold);
+            this.btnRestart.ForeColor = System.Drawing.Color.White;
+            this.btnRestart.Location = new System.Drawing.Point(15, 554);
+            this.btnRestart.Name = "btnRestart";
+            this.btnRestart.Size = new System.Drawing.Size(310, 58);
+            this.btnRestart.TabIndex = 12;
+            this.btnRestart.TabStop = false;
+            this.btnRestart.Text = "🔄  ЗАНОВО";
+            this.btnRestart.UseVisualStyleBackColor = false;
+            this.btnRestart.Click += new System.EventHandler(this.BtnRestart_Click);
+            // 
+            // btnPause
+            // 
+            this.btnPause.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(50)))), ((int)(((byte)(140)))));
+            this.btnPause.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnPause.FlatAppearance.BorderColor = System.Drawing.Color.MediumPurple;
+            this.btnPause.FlatAppearance.BorderSize = 3;
+            this.btnPause.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPause.Font = new System.Drawing.Font("Arial", 15F, System.Drawing.FontStyle.Bold);
+            this.btnPause.ForeColor = System.Drawing.Color.White;
+            this.btnPause.Location = new System.Drawing.Point(15, 624);
+            this.btnPause.Name = "btnPause";
+            this.btnPause.Size = new System.Drawing.Size(310, 58);
+            this.btnPause.TabIndex = 13;
+            this.btnPause.TabStop = false;
+            this.btnPause.Text = "⏸  ПАУЗА";
+            this.btnPause.UseVisualStyleBackColor = false;
+            this.btnPause.Click += new System.EventHandler(this.BtnPause_Click);
+            // 
+            // btnExit
+            // 
+            this.btnExit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(50)))), ((int)(((byte)(50)))));
+            this.btnExit.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExit.FlatAppearance.BorderColor = System.Drawing.Color.Red;
+            this.btnExit.FlatAppearance.BorderSize = 2;
+            this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExit.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.btnExit.ForeColor = System.Drawing.Color.White;
+            this.btnExit.Location = new System.Drawing.Point(15, 694);
+            this.btnExit.Name = "btnExit";
+            this.btnExit.Size = new System.Drawing.Size(310, 45);
+            this.btnExit.TabIndex = 14;
+            this.btnExit.TabStop = false;
+            this.btnExit.Text = "🚪  ВЫХОД";
+            this.btnExit.UseVisualStyleBackColor = false;
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
+            // 
+            // lblControlsTitle
+            // 
+            this.lblControlsTitle.AutoSize = true;
+            this.lblControlsTitle.Font = new System.Drawing.Font("Arial", 14F, System.Drawing.FontStyle.Bold);
+            this.lblControlsTitle.ForeColor = System.Drawing.Color.Gold;
+            this.lblControlsTitle.Location = new System.Drawing.Point(15, 752);
+            this.lblControlsTitle.Name = "lblControlsTitle";
+            this.lblControlsTitle.Size = new System.Drawing.Size(171, 22);
+            this.lblControlsTitle.TabIndex = 15;
+            this.lblControlsTitle.Text = "🎮  УПРАВЛЕНИЕ";
+            // 
+            // lblControls
+            // 
+            this.lblControls.AutoSize = true;
+            this.lblControls.Font = new System.Drawing.Font("Consolas", 12F);
+            this.lblControls.ForeColor = System.Drawing.Color.Silver;
+            this.lblControls.Location = new System.Drawing.Point(15, 782);
+            this.lblControls.Name = "lblControls";
+            this.lblControls.Size = new System.Drawing.Size(207, 133);
+            this.lblControls.TabIndex = 16;
+            this.lblControls.Text = "↑ ↓ ← →  — движение\r\nP  — пауза\r\nR  — заново\r\nEsc — выход\r\n\r\nНельзя разворачивать" +
+    "ся\r\nна 180°!";
+            // 
+            // lblLegendTitle
+            // 
+            this.lblLegendTitle.AutoSize = true;
+            this.lblLegendTitle.Font = new System.Drawing.Font("Arial", 14F, System.Drawing.FontStyle.Bold);
+            this.lblLegendTitle.ForeColor = System.Drawing.Color.Gold;
+            this.lblLegendTitle.Location = new System.Drawing.Point(15, 900);
+            this.lblLegendTitle.Name = "lblLegendTitle";
+            this.lblLegendTitle.Size = new System.Drawing.Size(0, 22);
+            this.lblLegendTitle.TabIndex = 17;
+            // 
+            // lblLegend
+            // 
+            this.lblLegend.AutoSize = true;
+            this.lblLegend.Font = new System.Drawing.Font("Consolas", 11F);
+            this.lblLegend.ForeColor = System.Drawing.Color.Silver;
+            this.lblLegend.Location = new System.Drawing.Point(15, 930);
+            this.lblLegend.Name = "lblLegend";
+            this.lblLegend.Size = new System.Drawing.Size(223, 90);
+            this.lblLegend.TabIndex = 18;
+            this.lblLegend.Text = "🔴 Красное  — +10\r\n🟡 Золото    — +20 / ускор.\r\n⚪ Ножницы  — короче\r\n🔵 Заморозка" +
+    " — медленно\r\n🟣 Призрак   — сквозь себя";
+            // 
+            // lblFooter
+            // 
+            this.lblFooter.Location = new System.Drawing.Point(0, 0);
+            this.lblFooter.Name = "lblFooter";
+            this.lblFooter.Size = new System.Drawing.Size(100, 23);
+            this.lblFooter.TabIndex = 0;
+            // 
+            // MainForm
+            // 
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(35)))));
             this.ClientSize = new System.Drawing.Size(1230, 880);
-            this.BackColor = System.Drawing.Color.FromArgb(25, 25, 35);
-            this.KeyPreview = true; // Позволяет форме ловить клавиши первыми
-            this.Text = "🐍 ЗМЕЙКА";
-            this.Font = new System.Drawing.Font("Arial", 10F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-
-            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MainForm_KeyDown);
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
-
             this.Controls.Add(this.sidePanel);
             this.Controls.Add(this.gamePanel);
+            this.Font = new System.Drawing.Font("Arial", 10F);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.KeyPreview = true;
+            this.Name = "MainForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "🐍 ЗМЕЙКА";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MainForm_KeyDown);
+            this.sidePanel.ResumeLayout(false);
+            this.sidePanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbVolume)).EndInit();
+            this.ResumeLayout(false);
+
         }
     }
 }
