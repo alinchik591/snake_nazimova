@@ -1,15 +1,14 @@
-﻿using snake_nazimova;
-using System;
+﻿using System;
 using System.Windows.Forms;
+using snake_nazimova;
 
-namespace snakeK
+namespace snake_nazimova
 {
     /// <summary>Точка входа приложения.</summary>
-    static class Program
+    internal static class Program
     {
-        /// <summary>Главный метод запуска.</summary>
         [STAThread]
-        static void Main()
+        private static void Main()
         {
             try
             {
@@ -19,7 +18,8 @@ namespace snakeK
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка запуска: " + ex.Message);
+                MessageBox.Show("Ошибка запуска: " + ex.Message,
+                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
