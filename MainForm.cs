@@ -6,9 +6,7 @@ using snake_game;
 
 namespace snake_nazimova
 {
-    /// <summary>
-    /// Главная форма приложения, связывающая интерфейс пользователя с игровой логикой.
-    /// </summary>
+    /// <summary>Главная форма приложения.</summary>
     public partial class MainForm : Form
     {
         private readonly AudioManager _audio = new AudioManager();
@@ -24,17 +22,23 @@ namespace snake_nazimova
         private int _levelIndex = 0;
         private int _portalPulse = 0;
 
-        /// <summary>
-        /// Конструктор формы. Инициализирует компоненты, звук и игровые таймеры.
-        /// </summary>
         public MainForm()
         {
             InitializeComponent();
-
             this.AutoScaleMode = AutoScaleMode.None;
 
             _audio.Initialize();
+
+            // ВОТ ОНА: создание движка и передача ему звука
             _engine = new SnakeEngine(_audio);
+
+            // ВОТ ЗДЕСЬ МЫ ВКЛЮЧАЕМ БОНУСЫ:
+            _engine.FoodEaten += (f) =>
+            {
+                if (f.Type == FoodType.Golden) _bonuses.ActivateBoost(TimeSpan.FromSeconds(5));
+                if (f.Type == FoodType.Freeze) _bonuses.ActivateFreeze(TimeSpan.FromSeconds(5));
+                if (f.Type == FoodType.Ghost) _bonuses.ActivateGhost(TimeSpan.FromSeconds(5));
+            };
 
             typeof(Panel).InvokeMember("DoubleBuffered", BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic, null, gamePanel, new object[] { true });
             _renderer = new GameRenderer(_cell, _gridW, _gridH);
@@ -49,15 +53,11 @@ namespace snake_nazimova
             LoadLevel(0);
         }
 
-        /// <summary>
-        /// Масштабирует и центрирует игровое поле, заполняя всё доступное пространство.
-        /// </summary>
         private void FitToScreen()
         {
             try
             {
                 if (this.WindowState == FormWindowState.Minimized) return;
-
                 sidePanel.Height = this.ClientSize.Height;
 
                 int availableWidth = this.ClientSize.Width - sidePanel.Width - 40;
@@ -67,7 +67,7 @@ namespace snake_nazimova
 
                 int cellWidth = availableWidth / Math.Max(1, _gridW);
                 int cellHeight = availableHeight / Math.Max(1, _gridH);
-                _cell = Math.Max(1, Math.Min(cellWidth, cellHeight));
+                _cell = Math.Max(10, Math.Min(cellWidth, cellHeight));
 
                 gamePanel.Size = new Size(_cell * _gridW, _cell * _gridH);
 
@@ -80,10 +80,6 @@ namespace snake_nazimova
             catch { }
         }
 
-        /// <summary>
-        /// Загружает указанный уровень и сбрасывает текущий игровой прогресс.
-        /// </summary>
-        /// <param name="idx">Индекс уровня (0, 1 или 2).</param>
         private void LoadLevel(int idx)
         {
             if (idx < 0 || idx > 2) idx = 0;
@@ -107,25 +103,25 @@ namespace snake_nazimova
             FitToScreen();
         }
 
-        /// <summary>
-        /// Обработчик тика основного игрового таймера.
-        /// </summary>
         private void GameTimer_Tick(object sender, EventArgs e)
         {
             if (!_engine.State.Started || _engine.State.Paused || _engine.State.GameOver) return;
+
+            // Применяем эффект заморозки (замедляем интервал таймера)
+            if (_bonuses.IsFreezeActive) gameTimer.Interval = _baseSpeed * 2;
+            // Применяем эффект ускорения (ускоряем интервал таймера)
+            else if (_bonuses.IsBoostActive) gameTimer.Interval = Math.Max(30, _baseSpeed / 2);
+            // Иначе - обычная скорость (которая ускоряется от еды)
+            else gameTimer.Interval = _engine.State.Speed;
 
             _portalPulse = (_portalPulse + 1) % 10;
             bool alive = _engine.Step(_bonuses.IsGhostActive);
             if (!alive) { GameOver(); return; }
 
-            if (_engine.State.Speed != gameTimer.Interval) gameTimer.Interval = _engine.State.Speed;
             UpdateStatus();
             gamePanel.Invalidate();
         }
 
-        /// <summary>
-        /// Обработчик тика таймера появления бонусов.
-        /// </summary>
         private void BonusTimer_Tick(object sender, EventArgs e)
         {
             if (!_engine.State.Started || _engine.State.Paused || _engine.State.GameOver) return;
@@ -134,9 +130,6 @@ namespace snake_nazimova
             _engine.SpawnBonus((FoodType)rnd.Next(1, 5));
         }
 
-        /// <summary>
-        /// Завершает игру, останавливает таймеры и воспроизводит звук проигрыша.
-        /// </summary>
         private void GameOver()
         {
             var state = _engine.State;
@@ -153,18 +146,12 @@ namespace snake_nazimova
             gamePanel.Invalidate();
         }
 
-        /// <summary>
-        /// Обновляет интерфейс (счет и активные бонусы).
-        /// </summary>
         private void UpdateStatus()
         {
             lblScore.Text = _engine.State.Score.ToString();
             lblStatus.Text = _bonuses.GetStatusText();
         }
 
-        /// <summary>
-        /// Запускает новую игру или возобновляет текущую.
-        /// </summary>
         private void StartGame()
         {
             if (_engine.State.GameOver) LoadLevel(_levelIndex);
@@ -184,9 +171,6 @@ namespace snake_nazimova
             this.ActiveControl = null;
         }
 
-        /// <summary>
-        /// Ставит игру на паузу или снимает с нее.
-        /// </summary>
         private void TogglePause()
         {
             if (!_engine.State.Started || _engine.State.GameOver) return;
@@ -200,9 +184,6 @@ namespace snake_nazimova
             this.ActiveControl = null;
         }
 
-        /// <summary>
-        /// Отрисовывает все элементы игры на панели.
-        /// </summary>
         private void GamePanel_Paint(object sender, PaintEventArgs e)
         {
             _renderer = new GameRenderer(_cell, _gridW, _gridH);
@@ -222,9 +203,6 @@ namespace snake_nazimova
                 _renderer.DrawOverlay(e.Graphics, gamePanel.Width, gamePanel.Height, "⏸ ПАУЗА", "Нажмите P чтобы продолжить", Color.Yellow);
         }
 
-        /// <summary>
-        /// Перехватывает нажатия клавиш, чтобы кнопки интерфейса не забирали фокус.
-        /// </summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.Up || keyData == Keys.Down || keyData == Keys.Left || keyData == Keys.Right ||
@@ -236,34 +214,12 @@ namespace snake_nazimova
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        /// <summary>
-        /// Обработчик нажатия кнопки "Старт".
-        /// </summary>
         private void BtnStart_Click(object sender, EventArgs e) => StartGame();
-
-        /// <summary>
-        /// Обработчик нажатия кнопки "Заново".
-        /// </summary>
         private void BtnRestart_Click(object sender, EventArgs e) => LoadLevel(_levelIndex);
-
-        /// <summary>
-        /// Обработчик нажатия кнопки "Пауза".
-        /// </summary>
         private void BtnPause_Click(object sender, EventArgs e) => TogglePause();
-
-        /// <summary>
-        /// Обработчик нажатия кнопки "Выход".
-        /// </summary>
         private void BtnExit_Click(object sender, EventArgs e) { _audio.StopMusic(); Application.Exit(); }
-
-        /// <summary>
-        /// Обработчик закрытия формы. Останавливает музыку.
-        /// </summary>
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e) => _audio.StopMusic();
 
-        /// <summary>
-        /// Обрабатывает нажатия клавиш клавиатуры для управления змейкой.
-        /// </summary>
         private void MainForm_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape) { _audio.StopMusic(); Application.Exit(); return; }
@@ -281,9 +237,6 @@ namespace snake_nazimova
             _engine.ChangeDirection(nd);
         }
 
-        /// <summary>
-        /// Обработчик смены сложности в выпадающем списке.
-        /// </summary>
         private void CmbDifficulty_Changed(object sender, EventArgs e)
         {
             switch (cbDifficulty.SelectedIndex)
@@ -295,14 +248,7 @@ namespace snake_nazimova
             LoadLevel(_levelIndex);
         }
 
-        /// <summary>
-        /// Обработчик смены уровня в выпадающем списке.
-        /// </summary>
         private void CmbLevel_Changed(object sender, EventArgs e) => LoadLevel(cbLevel.SelectedIndex);
-
-        /// <summary>
-        /// Обработчик изменения громкости.
-        /// </summary>
         private void TbVolume_Scroll(object sender, EventArgs e) { _audio.Volume = tbVolume.Value / 100.0; }
     }
 }

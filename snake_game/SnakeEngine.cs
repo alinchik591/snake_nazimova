@@ -34,6 +34,11 @@ namespace snake_game
         public IReadOnlyList<Food> Foods => _foods;
 
         /// <summary>
+        /// Событие, которое срабатывает, когда змейка съедает еду или бонус.
+        /// </summary>
+        public event Action<Food> FoodEaten;
+
+        /// <summary>
         /// Создает экземпляр игрового движка.
         /// </summary>
         /// <param name="audio">Менеджер звуков для воспроизведения эффектов.</param>
@@ -113,18 +118,23 @@ namespace snake_game
 
                 _foods.Remove(eaten);
 
+                // Воспроизводим звук и применяем эффект
                 if (eaten.Type == FoodType.Normal)
                 {
                     _audio.PlayEat();
                     var spedState = State;
-                    spedState.Speed = Math.Max(50, (int)(State.Speed * 0.97));
+                    spedState.Speed = Math.Max(50, (int)(State.Speed * 0.97)); // Постепенное ускорение от еды
                     State = spedState;
                     SpawnFood();
                 }
                 else
                 {
                     _audio.PlayBonus();
+                    if (eaten.Type == FoodType.Scissors) Shrink(3); // Укорачиваем змейку
                 }
+
+                // Вызываем событие, чтобы MainForm включил таймеры бонусов
+                FoodEaten?.Invoke(eaten);
             }
             else
             {
@@ -138,7 +148,7 @@ namespace snake_game
         }
 
         /// <summary>
-        /// Укорачивает змейку (бонус "Ножницы").
+        /// Укорачивает змейку на заданное количество сегментов.
         /// </summary>
         public void Shrink(int count)
         {
@@ -157,12 +167,18 @@ namespace snake_game
             _foods.Add(new Food(p, type, score, 60));
         }
 
+        /// <summary>
+        /// Создает обычную еду.
+        /// </summary>
         private void SpawnFood()
         {
             Point p = FindFreeCell();
             if (p.X >= 0) _foods.Add(new Food(p, FoodType.Normal, 10));
         }
 
+        /// <summary>
+        /// Ищет свободную клетку для появления еды.
+        /// </summary>
         private Point FindFreeCell()
         {
             for (int i = 0; i < 2000; i++)
@@ -178,6 +194,9 @@ namespace snake_game
             return new Point(-1, -1);
         }
 
+        /// <summary>
+        /// Обрабатывает телепортацию через порталы.
+        /// </summary>
         private Point HandlePortals(Point p)
         {
             for (int i = 0; i < Level.Portals.Count; i++)
